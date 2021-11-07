@@ -292,4 +292,5 @@ select id_region, month, groundfrost, snowLying
 # Вывод
 
 Если сравнивать Prometheus и SQL, то скорость поиска и извлечения данных будет O(1) и O(n) соответственно, так как индексом в 1-м выступает timestamp, а во 2-м id_region
+
 В Prometheus памяти используется больше, чем в SQL: 115.313.856 bytes vs 104.230.368 bytes
