@@ -17,9 +17,6 @@
 ## Список сущностей
 Сущностями выступают ключи описанные выше
 
-## Оценка удельного объема информации, хранимой в модели
-Prometheus, являясь БД временных рядов, позволяет оптимизировать использование одного и того же значения на временном промежутке, используя ссылочные типы данных, но в контексте задания это мало чем может помочь, так как параметры погоды являются чрезвычайно динамическими характеристиками, таким образом на выходе мы получаем прямо пропорциональную зависимость объема информации хранимой в модели
-
 # SQL
 ![sql_schema](https://user-images.githubusercontent.com/42904441/140624793-d7ad7bcd-e91a-4218-bbe0-4f7bd222edbc.png)
 
@@ -74,3 +71,227 @@ Prometheus, являясь БД временных рядов, позволяе�
    * sun: Float – продолжительность яркого солнечного сияния в течение года.
    * rainfall: Float – общее количество осадков за календарный год.
    * sfcWind: Float – средняя часовая скорость ветра на высоте 10 м над уровнем земли за год.
+
+# Оценка удельного объема информации, хранимой в модели
+### Чистый объем
+1. Данные о регионе:
+    ```
+    region – 30 bytes
+    ```
+1. Данные о погоде за год
+    ```
+    groundfrost - 4 bytes
+    hurs - 4 bytes
+    psl - 4 bytes
+    pv - 4 bytes
+    sfc_wind - 4 bytes
+    snow_lying - 4 bytes
+    sun - 4 bytes   
+    rainfall - 4 bytes
+    tas - 4 bytes
+    tasmax - 4 bytes
+    tasmin - 4 bytes
+    ```
+1. Данные о погоде за месяц
+    ```
+    groundfrost - 4 bytes
+    hurs - 4 bytes
+    psl - 4 bytes
+    pv - 4 bytes
+    sfc_wind - 4 bytes
+    snow_lying - 4 bytes
+    sun - 4 bytes   
+    rainfall - 4 bytes
+    tas - 4 bytes
+    tasmax - 4 bytes
+    tasmin - 4 bytes
+    ```
+1. Данные о погоде за сезон
+    ```
+    groundfrost - 4 bytes
+    hurs - 4 bytes
+    psl - 4 bytes
+    pv - 4 bytes
+    sfc_wind - 4 bytes
+    snow_lying - 4 bytes
+    sun - 4 bytes   
+    rainfall - 4 bytes
+    tasmax - 4 bytes
+    tasmin - 4 bytes
+    ```
+1. Данные о погоде за день
+    ```
+    tasmax – 4 bytes
+    tasmin – 4 bytes
+    rainfall – 4 bytes
+    ```
+**Чистый объем:**
+Тогда чистый объем информации будет равен 
+```
+(
+(2020 - 1884) * (tasmax + tasmin + tas) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
+(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying +
+
+12 * ((2020 - 1884) * (tasmax + tasmin + tas) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + (2020 - 1969) *
+sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying) +
+
+4 * ((2020 - 1884) * (tasmax + tasmin) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + (2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying) +
+
+(12 * 365 * (2020 - 1960) + 16) * (tasmax + tasmin) + (12 * 365 * (2020 - 1891) + 32) * rainfall)
+
+) * 16 = 70.849.344 bytes
+```
+
+## NoSQL
+Фактический объем:
+```
+(
+((2020 - 1862) * timestamp + 
+(2020 - 1884) * (tasmax + tasmin + tas) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
+(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying) +
+12 * (
+(2020 - 1862) * timestamp  + 
+((2020 - 1884) * (tasmax + tasmin + tas) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
+(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying)
+) +
+4 * (
+(2020 - 1862) * timestamp  + 
+((2020 - 1884) * (tasmax + tasmin) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
+(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying)
+) +
+(((2020 - 1862) * 12 * 365 + 32) * timestamp + ((2020 - 1960) * 12 * 365 + 16) * (tasmax + tasmin) + 
+((2020 - 1891) * 12 * 365 + 32) * rainfall)
+) * 16 = (4446 + 53352 + 17784 + 6438952) * 16 =  115.313.856 bytes
+```
+Избыточность модели данных: 115 313 856 / 70 819 968 = 1.6275924304958984
+
+Prometheus, являясь БД временных рядов, позволяет оптимизировать использование одного и того же значения на временном промежутке, используя ссылочные типы данных
+
+БД хранит в себе timestamp (в мс), размер которого 4 байта, каждое значение в БД - float (вне зависимости от того, действительно ли мы используем числа с плавающей точкой) ([PromCon 2016](https://www.youtube.com/watch?v=HbnGSNEjhUc))
+
+## SQL
+Фактический объем:
+```
+(
+((2020 - 1862) * (year + id_region) + 
+(2020 - 1884) * (tasmax + tasmin + tas) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
+(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying) +
+12 * (
+(2020 - 1862) * (month + id_region)  + 
+((2020 - 1884) * (tasmax + tasmin + tas) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
+(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying)
+) +
+4 * (
+(2020 - 1862) * (season + id_region)  + 
+((2020 - 1884) * (tasmax + tasmin) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
+(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying)
+) +
+(((2020 - 1862) * 12 * 365 + 32) * (day + id_region) + ((2020 - 1960) * 12 * 365 + 16) * (tasmax + tasmin) + 
+((2020 - 1891) * 12 * 365 + 32) * rainfall)
+) * 16 = 104.230.368 bytes
+```
+Избыточность модели данных: 104 230 368 / 70 819 968 = 1.472489146
+
+# Направление роста модели
+## NoSQL
+* По годам
+
+    Annual observations = Y * (timestamp + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где Y – количество годов 
+* По месяцам
+
+    Monthly observations = M * (timestamp + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где M – количество месяцев 
+* По сезонам 
+
+    Seasonal observations = S * (timestamp + tasmax + tasmin + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где S – количество сезонов
+* По дням
+
+    Daily observations = D * (timestamp + tasmax + tasmin + rainfall), где D – количество дней 
+* По регионам
+    N * (Annual observations + Monthly observations + Seasonal observations + Daily observations)
+
+Где 
+* N – количество регионов, 
+* timestamp - отметка времени,
+* Annual observations – климатические наблюдения за года,
+* Monthly observations – климатические наблюдения за месяца,
+* Seasonal observations – климатические наблюдения за сезоны,
+* Daily observations – климатические наблюдения за дни.
+
+## SQL
+* По годам
+
+    Annual observations = Y * (year + id_region + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где Y – количество годов 
+* По месяцам
+
+    Monthly observations = M * (month + id_region + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где M – количество месяцев 
+* По сезонам 
+
+    Seasonal observations = S * (season + id_region + tasmax + tasmin + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где S – количество сезонов
+* По дням
+
+    Daily observations = D * (day + id_region + tasmax + tasmin + rainfall), где D – количество дней 
+* По регионам
+    N * (Annual observations + Monthly observations + Seasonal observations + Daily observations)
+
+Где 
+* N – количество регионов, 
+* Annual observations – климатические наблюдения за года,
+* Monthly observations – климатические наблюдения за месяца,
+* Seasonal observations – климатические наблюдения за сезоны,
+* Daily observations – климатические наблюдения за дни.
+
+# Запросы
+## NoSQL
+Так как Prometheus предоставляет API для извлечения данных по временному промежутку, достаточно знать как извлекать все данные 
+
+Пример получения заморозков по месяцам для Уэльса
+```
+api/v1/query?query=groundfrost{time_unit="month", region="Wales"}
+```
+
+Пример получения заморозков по месяцам для Уэльса в период с 2001-10-03T20:10:30.781Z по 2001-10-05T20:10:30.781Z
+```
+api/v1/query_range?query=groundfrost{time_unit="month", region="Wales"}&start=2001-10-03T20:10:30.781Z&end=2001-10-05T20:10:30.781Z&step=4w
+```
+
+Пример получения заморозков по месяцам для Уэльса с кол-ом таковых дней больше 10
+```
+api/v1/query?query='groundfrost{time_unit="month", region="Wales"}>10'
+```/
+
+
+
+## SQL
+Получение списка регионов
+```
+select region 
+    from Regions;
+```
+Пример получения данных погодных наблюдений в период с 2001-10-03 по 2001-10-05 для Уэльса.
+```
+select day, tasmax, tasmin, rainfall
+    from Daily observations as observ
+    where date >= '${day 2001-10-03 equal day from 1880}'
+              && date <= '${day 2001-10-05 equal day from 1880}'
+              && id_region = (select DISTINCT Regions.id
+                                from Regions
+                                where Regions.region = 'Wales');
+```
+Пример фильтрации данных погодных наблюдений по кол-ву дней с заморазками > 10 в период с 20000 до 22220 месяца для Восточной Англии.
+```
+select id_region, month, groundfrost, snowLying
+    from Regions, Monthly observations as observ
+    where Regions.id = 2 && id_region = 2
+              && month >= 20000
+              && month <= 22220
+              && groundfrost > 10;
+```
+Так как в sql индексируются уникальные поля, то запрос на извлечения данных за временной промежуток зависит только от извлечения данных с жесткого диска. Если необходимо отфильтровать данные по определенным значениям, то запрос будет работать O(n), где n длинна временного промежутка, так как каждую запись нужно будет проверить на соответствие предикату.
+
+# Пример хранения данных
+![exmpl](https://user-images.githubusercontent.com/42904441/140632330-5d69bfc0-1383-4bf3-813b-c8717874712f.png)
+
+# Вывод
+
+Если сравнивать Prometheus и SQL, то скорость поиска и извлечения данных будет O(1) и O(n) соответственно, так как индексом в 1-м выступает timestamp, а во 2-м id_region
+В Prometheus памяти используется больше, чем в SQL: 115.313.856 bytes vs 104.230.368 bytes
