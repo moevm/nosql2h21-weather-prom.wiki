@@ -1,7 +1,9 @@
 # Макет пользовательского интерфейса. 
-![image_2021-11-01_23-14-01](https://user-images.githubusercontent.com/42916442/139743892-9c2d718f-6572-40cf-8572-14f466768eb4.png)
-![image_2021-11-01_23-12-28](https://user-images.githubusercontent.com/42916442/139743939-3cfe286b-9e24-42c5-84fa-588378ee815a.png)
-![image_2021-11-01_23-12-16](https://user-images.githubusercontent.com/42916442/139743960-14834664-3108-4096-b513-913af492b11c.png)
+![image_2021-11-08_13-52-36](https://user-images.githubusercontent.com/42916442/140729885-e404f5af-e160-4def-8617-84af106fe5a0.png)
+![image_2021-11-08_13-52-28](https://user-images.githubusercontent.com/42916442/140729906-ac5bb9ee-d96e-4510-802f-02ee1fc2098f.png)
+![image_2021-11-08_13-52-02](https://user-images.githubusercontent.com/42916442/140729922-b4db7137-ad00-4e22-ae28-50784b28a002.png)
+![image_2021-11-08_13-52-20](https://user-images.githubusercontent.com/42916442/140729956-ff5aa728-2097-44a7-843e-3c4f65ed8b17.png)
+![image_2021-11-08_13-31-23](https://user-images.githubusercontent.com/42916442/140729978-1821dedf-c10e-4faa-afd2-7a8edf771f6f.png)
 # Сценарии использования
 ## Сценарий использования «Просмотр данных по дням»
 ### Действующее лицо : 
