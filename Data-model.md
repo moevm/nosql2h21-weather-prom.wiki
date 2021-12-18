@@ -18,59 +18,41 @@
 Сущностями выступают ключи описанные выше
 
 # SQL
-![sql_schema](https://user-images.githubusercontent.com/42904441/140624793-d7ad7bcd-e91a-4218-bbe0-4f7bd222edbc.png)
+![sql_schema](https://user-images.githubusercontent.com/42904441/146656433-1fd97089-52ba-4f5e-b450-9822a6f911f4.png)
 
 ## Список сущностей
 1. Regions – cущность региона включает в себя следующие атрибуты:
-   * id: Tinyint – уникальный идентификатор региона(1 - 16)
+   * region_id: Tinyint – уникальный идентификатор региона(1 - 16)
    * region: Char(30) – название региона
-1. Daily observations
-   * day: Int unsined – индекс погодного наблюдения. Используется как уникальный идентификатор.
-   * id_region: Tinyint - поле идентификатора региона
-   * tasmax: Float – максимальная температура воздуха, измеренная между 09:00 UTC в день D и 09:00 UTC в день D + 1.
-   * tasmin: Float – минимальная температура воздуха, измеренная между 09:00 UTC в день D-1 и 09:00 UTC в день D.
-   * rainfall: Float – общее количество осадков, измеренное между 09:00 UTC в день D и 09:00 в день D + 1. 
-1. Monthly observations
-   * month: Smallint unsigned – количество месяцев, начиная с 1800 года. Используется как уникальный идентификатор.
-   * id_region: Tinyint - поле идентификатора региона
-   * tasmax: Float – средняя суточная максимальная температура воздуха за календарный месяц.
-   * tasmin: Float – средняя дневная минимальная температура воздуха за календарный месяц.
-   * tas: Float – среднесуточная средняя температура воздуха за календарный месяц.
-   * groundfrost: Float – подсчет дней, когда минимальная температура травы ниже 0 за календарный месяц.
-   * snowLying: Float – подсчет дней, когда более 50% территории покрыто снегом в 09:00 UTC за календарный месяц.
-   * psl: Float – среднее часовое (или трехчасовое) среднее давление на уровне моря за календарный месяц.
-   * hurs: Float – средняя почасовая (или трехчасовая) относительная влажность за календарный месяц.
-   * pv: Float – cреднее почасовое (или трехчасовое) давление пара за календарный месяц.
-   * sun: Float – продолжительность яркого солнечного сияния в течение месяца.
-   * rainfall: Float – общее количество осадков за календарный месяц.
-   * sfcWind: Float – средняя часовая скорость ветра на высоте 10 м над уровнем земли за месяц.
-1. Seasonal observations
-   * season: Smallint unsigned –  количество сезонов, начиная с 1800 года. Используется как уникальный идентификатор.
-   * id_region: Tinyint - поле идентификатора региона
-   * tasmax: Float – средняя суточная максимальная температура воздуха за сезон.
-   * tasmin: Float – средняя дневная минимальная температура воздуха за сезон.
-   * groundfrost: Float – подсчет дней, когда минимальная температура травы ниже 0 за сезон.
-   * snowLying: Float – подсчет дней, когда более 50% территории покрыто снегом в 09:00 UTC за сезон.
-   * psl: Float – среднее часовое (или трехчасовое) среднее давление на уровне моря за сезон.
-   * hurs: Float – средняя почасовая (или трехчасовая) относительная влажность за сезон.
-   * pv: Float – cреднее почасовое (или трехчасовое) давление пара за сезон.
-   * sun: Float – продолжительность яркого солнечного сияния в течение сезона.
-   * rainfall: Float – общее количество осадков за сезон.
-   * sfcWind: Float – средняя часовая скорость ветра на высоте 10 м над уровнем земли за сезон.
-1. Annual observations
-   * year: Smallint unsigned – номер года. Используется как уникальный идентификатор.
-   * id_region: Tinyint - поле идентификатора региона
-   * tasmax: Float – средняя суточная максимальная температура воздуха за год.
-   * tasmin: Float – средняя дневная минимальная температура воздуха за год.
-   * tas: Float  – среднесуточная средняя температура воздуха за год.
-   * groundfrost: Float – подсчет дней, когда минимальная температура травы ниже 0 за год.
-   * snowLying: Float – подсчет дней, когда более 50% территории покрыто снегом в 09:00 UTC за год.
-   * psl: Float – среднее часовое (или трехчасовое) среднее давление на уровне моря за год.
-   * hurs: Float – средняя почасовая (или трехчасовая) относительная влажность за год.
-   * pv: Float – cреднее почасовое (или трехчасовое) давление пара за год.
-   * sun: Float – продолжительность яркого солнечного сияния в течение года.
-   * rainfall: Float – общее количество осадков за календарный год.
-   * sfcWind: Float – средняя часовая скорость ветра на высоте 10 м над уровнем земли за год.
+1. Time units - сущность типа времени:
+   * time_unit_id: Smallint unsigned - уникальный id типа времени(1-4)
+   * time_unit: Char(10) - название типа времени
+1. MAS observations
+   * start_time: Date – начало отсчета измерений.
+   * end_time: Date – конец отсчета измерений.
+   * groundfrost: Float – подсчет дней, когда минимальная температура травы ниже 0.
+   * snowLying: Float – подсчет дней, когда более 50% территории покрыто снегом в 09:00 UTC.
+   * psl: Float – среднее часовое (или трехчасовое) среднее давление на уровне моря.
+   * hurs: Float – средняя почасовая (или трехчасовая) относительная влажность.
+   * pv: Float – cреднее почасовое (или трехчасовое) давление пара.
+   * sun: Float – продолжительность яркого солнечного сияния.
+   * sfcWind: Float – средняя часовая скорость ветра на высоте 10 м над уровнем земли.
+   * time_unit: Smallunsigned - поле идентификатора типа времени.
+   * id_region: Tinyint - поле идентификатора региона.
+1. MA observations
+   * start_time: Date – начало отсчета измерений.
+   * end_time: Date – конец отсчета измерений.
+   * tas: Float – среднесуточная средняя температура воздуха за год.
+   * time_unit: Smallunsigned - поле идентификатора типа времени.
+   * id_region: Tinyint - поле идентификатора региона.
+1. MADS observations
+   * start_time: Date – начало отсчета измерений.
+   * end_time: Date – конец отсчета измерений.
+   * tasmax: Float – средняя суточная максимальная температура воздуха.
+   * tasmin: Float – средняя дневная минимальная температура воздуха.
+   * rainfall: Float – общее количество осадков.
+   * time_unit: Smallunsigned - поле идентификатора типа времени.
+   * id_region: Tinyint - поле идентификатора региона.
 
 # Оценка удельного объема информации, хранимой в модели
 ### Чистый объем
@@ -139,7 +121,7 @@ sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snow
 
 (12 * 365 * (2020 - 1960) + 16) * (tasmax + tasmin) + (12 * 365 * (2020 - 1891) + 32) * rainfall)
 
-) * 16 = 70.849.344 bytes
+) * 16 = 6.866.304 bytes
 ```
 
 ## NoSQL
@@ -159,11 +141,11 @@ sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snow
 ((2020 - 1884) * (tasmax + tasmin) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
 (2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying)
 ) +
-(((2020 - 1862) * 12 * 365 + 32) * timestamp + ((2020 - 1960) * 12 * 365 + 16) * (tasmax + tasmin) + 
-((2020 - 1891) * 12 * 365 + 32) * rainfall)
-) * 16 = (4446 + 53352 + 17784 + 6438952) * 16 =  115.313.856 bytes
+(((2020 - 1862) * 365 + 32) * timestamp + ((2020 - 1960) * 365 + 16) * (tasmax + tasmin) + 
+((2020 - 1891) * 365 + 32) * rainfall)
+) * 16 = 11.175.596 bytes
 ```
-Избыточность модели данных: 115 313 856 / 70 849 344 = 1.6276
+Избыточность модели данных: 11.175.596 / 6.866.304 = 1.6276
 
 Prometheus, являясь БД временных рядов, позволяет оптимизировать использование одного и того же значения на временном промежутке, используя ссылочные типы данных
 
@@ -173,28 +155,32 @@ Prometheus, являясь БД временных рядов, позволяе�
 Фактический объем:
 ```
 (
-((2020 - 1862) * (year + id_region) + 
-(2020 - 1884) * (tasmax + tasmin + tas) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
-(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying) +
-12 * (
-(2020 - 1862) * (month + id_region)  + 
-((2020 - 1884) * (tasmax + tasmin + tas) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
-(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying)
-) +
-4 * (
-(2020 - 1862) * (season + id_region)  + 
-((2020 - 1884) * (tasmax + tasmin) + (2020 - 1862) * rainfall + (2020 - 1929) * sun + 
-(2020 - 1969) * sfcWind + (2020 - 1961) * (psl + hurs + pv + groundfrost) + (2020 - 1971) * snowLying)
-) +
-(((2020 - 1862) * 12 * 365 + 32) * (day + id_region) + ((2020 - 1960) * 12 * 365 + 16) * (tasmax + tasmin) + 
-((2020 - 1891) * 12 * 365 + 32) * rainfall)
-) * 16 = 104.230.368 bytes
+(2020 - 1929) * (start_time + end_time + time_unit + id_region + groundfrost + hurs + psl + pv + sfcWind + snowlying + sun) * (12 + 4 + 1) * 16 +
+
+(2020 - 1884) * (start_time + end_time + time_unit + id_region + tas) * (12 + 4 + 1) * 16 +
+
+(2020 - 1862) * (start_time + end_time + time_unit + id_region + tas_max + tas_min + rainfall) * (12 + 4 + 365 + 1) * 16
+) = 22.016.064 bytes
 ```
-Избыточность модели данных: 104 230 368 / 70 819 968 = 1.472489146
+Избыточность модели данных: 22.016.064 / 6.866.304 = 3.20639226
 
 # Направление роста модели
 ## NoSQL
 * По годам
+* По годам
+
+    Annual observations = Y * (year + id_region + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где Y – количество годов 
+* По месяцам
+
+    Monthly observations = M * (month + id_region + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где M – количество месяцев 
+* По сезонам 
+
+    Seasonal observations = S * (season + id_region + tasmax + tasmin + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где S – количество сезонов
+* По дням
+
+    Daily observations = D * (day + id_region + tasmax + tasmin + rainfall), где D – количество дней 
+* По регионам
+    N * (Annual observations + Monthly observations + Seasonal observations + Daily observations)
 
     Annual observations = Y * (timestamp + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где Y – количество годов 
 * По месяцам
@@ -218,27 +204,14 @@ Prometheus, являясь БД временных рядов, позволяе�
 * Daily observations – климатические наблюдения за дни.
 
 ## SQL
-* По годам
+* MAS = Y * (start_time + end_time + time_unit + id_region + groundfrost + hurs + psl + pv + sfcWind + snowlying + sun) * N
 
-    Annual observations = Y * (year + id_region + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где Y – количество годов 
-* По месяцам
+* MA = Y * (start_time + end_time + time_unit + id_region + tas) * N
 
-    Monthly observations = M * (month + id_region + tasmax + tasmin + tas + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где M – количество месяцев 
-* По сезонам 
-
-    Seasonal observations = S * (season + id_region + tasmax + tasmin + rainfall + sun + sfcWind + psl + hurs + pv + groundfrost + snowLying), где S – количество сезонов
-* По дням
-
-    Daily observations = D * (day + id_region + tasmax + tasmin + rainfall), где D – количество дней 
-* По регионам
-    N * (Annual observations + Monthly observations + Seasonal observations + Daily observations)
+* MADS = Y * (start_time + end_time + time_unit + id_region + tas_max + tas_min + rainfall) * N
 
 Где 
-* N – количество регионов, 
-* Annual observations – климатические наблюдения за года,
-* Monthly observations – климатические наблюдения за месяца,
-* Seasonal observations – климатические наблюдения за сезоны,
-* Daily observations – климатические наблюдения за дни.
+* N – количество регионов
 
 # Запросы
 ## NoSQL
@@ -267,21 +240,23 @@ select region
 ```
 Пример получения данных погодных наблюдений в период с 2001-10-03 по 2001-10-05 для Уэльса.
 ```
-select day, tasmax, tasmin, rainfall
-    from Daily observations as observ
-    where date >= '${day 2001-10-03 equal day from 1880}'
-              && date <= '${day 2001-10-05 equal day from 1880}'
+select *
+    from MADS as observ
+    where start_time >= 2001-10-03
+              && end_time <= 2001-10-05
               && id_region = (select DISTINCT Regions.id
                                 from Regions
                                 where Regions.region = 'Wales');
 ```
-Пример фильтрации данных погодных наблюдений по кол-ву дней с заморазками > 10 в период с 20000 до 22220 месяца для Восточной Англии.
+Пример фильтрации данных погодных наблюдений с заморазками > 10 в период с 2010-05-10 до 2010-10-10 для Восточной Англии.
 ```
-select id_region, month, groundfrost, snowLying
-    from Regions, Monthly observations as observ
-    where Regions.id = 2 && id_region = 2
-              && month >= 20000
-              && month <= 22220
+select *
+    from Regions, MAS as observ
+    where && id_region = (select DISTINCT Regions.id
+                                from Regions
+                                where Regions.region = 'East England')
+              && start_time >= 2002010-05-1000
+              && end_time <= 2010-10-10
               && groundfrost > 10;
 ```
 Так как в sql индексируются уникальные поля, то запрос на извлечения данных за временной промежуток зависит только от извлечения данных с жесткого диска. Если необходимо отфильтровать данные по определенным значениям, то запрос будет работать O(n), где n длинна временного промежутка, так как каждую запись нужно будет проверить на соответствие предикату.
@@ -293,6 +268,6 @@ select id_region, month, groundfrost, snowLying
 
 Если сравнивать Prometheus и SQL, то скорость поиска и извлечения данных будет O(n), так как в обеих БД данные проиндексированы
 
-В Prometheus памяти используется больше, чем в SQL: 115.313.856 bytes vs 104.230.368 bytes
+Скорость роста модели SQL сильно выше, чем в Prometheus, так как метрики разделены по годам, в отличие от нереляционной, в которой каждая метрика имеет свой ключ
 
-Prometheus - более удобное решение данной задачи, нежели чем SQL, так как предоставляет функционал визуализирования и удобной обработки всех погодных метрик
+Prometheus - более удобное, быстрое и экономичное решение данной задачи, нежели чем SQL, так как предоставляет функционал визуализирования и удобной обработки всех погодных метрик, помимо преимуществ модели хранения.
